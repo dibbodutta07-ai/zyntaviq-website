@@ -5,9 +5,10 @@ const key=process.env.GEMINI_API_KEY, token=process.env.BETA_ACCESS_TOKEN;
 let day='',count=0,busy=false;
 http.createServer(async(req,res)=>{
 const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'POST, GET, OPTIONS'});res.end(JSON.stringify(data))};
+const path=new URL(req.url,'http://localhost').pathname.replace(/\/+$/,'')||'/';
 if(req.method==='OPTIONS')return send(204,{});
-if(req.url==='/health'&&req.method==='GET')return send(200,{ok:true,configured:Boolean(key&&token)});
-if(req.url!=='/analyze'||req.method!=='POST')return send(404,{error:'Not found'});
+if((path==='/health'||path==='/')&&req.method==='GET')return send(200,{ok:true,configured:Boolean(key&&token)});
+if(path!=='/analyze'||req.method!=='POST')return send(404,{error:'Not found'});
 if(!key||!token)return send(503,{error:'Beta not configured'});
 const auth=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+token);
 if(auth.length!==expected.length||!timingSafeEqual(auth,expected))return send(401,{error:'Beta access required'});
